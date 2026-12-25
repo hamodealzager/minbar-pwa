@@ -1,7 +1,7 @@
 // ==========================================
 // 1. الإعدادات والمفاتيح الأساسية
 // ==========================================
-const GEMINI_API_KEY = "AIzaSyARwWUK8xtEb32RuEEk0l7YdUHWt2Qo5W4";
+const GEMINI_API_KEY = "AIzaSyAgTfkMJLCpRvGcF-U96o3gUQ9Dr6s9iwY";
 const GOOGLE_CLIENT_ID = "72373674564-k1r94i5966idniba3hchtobgbamik91o.apps.googleusercontent.com";
 
 // ==========================================
