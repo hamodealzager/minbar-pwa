@@ -3,71 +3,450 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منبر الكلمة</title>
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0f172a" />
-  <!-- مكتبة تسجيل الدخول عبر Google -->
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <title>تسجيل الدخول | المنصة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; min-height: 100vh; padding-bottom: 80px; }
-    header { background: #1e293b; padding: 16px; text-align: center; font-size: 1.2rem; font-weight: bold; border-bottom: 1px solid #334155; }
-    main { padding: 16px; max-width: 600px; margin: auto; }
-    .tab-content { display: none; animation: fadeIn 0.2s ease; }
-    .tab-content.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    .card { background: #1e293b; padding: 16px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 16px; }
-    textarea { width: 100%; min-height: 100px; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 8px; padding: 12px; font-size: 1rem; margin: 10px 0; resize: vertical; }
-    button.primary { width: 100%; background: #3b82f6; color: white; border: none; padding: 12px; border-radius: 8px; font-size: 1rem; cursor: pointer; font-weight: bold; }
-    button.primary:active { opacity: 0.85; }
-    #ai-output { margin-top: 14px; padding: 12px; background: #0f172a; border-radius: 8px; white-space: pre-wrap; line-height: 1.6; min-height: 48px; }
-    nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #1e293b; display: flex; border-top: 1px solid #334155; }
-    .tab-btn { flex: 1; background: none; border: none; color: #94a3b8; padding: 14px 8px; font-size: 0.95rem; cursor: pointer; }
-    .tab-btn.active { color: #38bdf8; font-weight: bold; border-top: 2px solid #38bdf8; }
+    :root {
+      --bg-color: #000000;
+      --glass-bg: rgba(12, 12, 14, 0.58);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --text-main: #f5f5f7;
+      --text-muted: #9a9aa6;
+      --accent: #ffffff;
+      --accent-glow: rgba(255, 255, 255, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: 'Cairo', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* خلفية الفيديو (اختيارية في حال رفع الملف الأصلي) */
+    #bg-video {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      opacity: 0.75;
+      display: none; /* غيّرها إلى block عند إضافة video_1.mp4 */
+    }
+
+    /* خلفية المحاكاة التفاعلية المطابقة لأسلوب الفيديو */
+    #cyber-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* طبقة تظليل خفيفة لزيادة وضوح البطاقة */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0.85) 100%);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* بطاقة تسجيل الدخول */
+    .login-container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 410px;
+      margin: 20px;
+      padding: 36px 32px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      animation: fadeInUp 0.8s ease-out;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .brand .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: #c7c7d1;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .brand .status-dot::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 10px #fff;
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .brand h1 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .brand p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      color: #d6d6de;
+      margin-bottom: 7px;
+      font-weight: 600;
+    }
+
+    .input-wrapper {
+      position: relative;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      color: var(--text-main);
+      font-family: 'Cairo', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+    }
+
+    .form-group input:focus {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(255, 255, 255, 0.6);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+    }
+
+    .options {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    .options label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .options a {
+      color: #e4e4ec;
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+
+    .options a:hover {
+      opacity: 0.75;
+      text-decoration: underline;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #000000;
+      font-family: 'Cairo', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s, box-shadow 0.25s, opacity 0.2s;
+      box-shadow: 0 0 22px var(--accent-glow);
+    }
+
+    .btn-submit:hover {
+      opacity: 0.92;
+      box-shadow: 0 0 30px rgba(255, 255, 255, 0.42);
+      transform: translateY(-1px);
+    }
+
+    .btn-submit:active {
+      transform: translateY(0);
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      margin: 22px 0;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .divider span {
+      padding: 0 10px;
+    }
+
+    .signup-link {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .signup-link a {
+      color: #ffffff;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .signup-link a:hover {
+      text-decoration: underline;
+    }
+
+    /* رسالة حالة عند الإرسال */
+    #feedback {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 13px;
+      color: #d6ffd6;
+      min-height: 20px;
+    }
   </style>
 </head>
 <body>
-  <header>منبر الكلمة</header>
 
-  <main>
-    <!-- تبويب الرئيسية -->
-    <section id="home" class="tab-content active">
-      <div class="card">
-        <h3>مرحباً بك في منبر الكلمة</h3>
-        <p style="margin-top:8px; color:#cbd5e1; line-height:1.6;">
-          استخدم التبويبات بالأسفل للتنقل إلى الذكاء الاصطناعي (Gemini) أو تسجيل الدخول إلى حسابك.
-        </p>
-      </div>
-    </section>
+  <!-- لتشغيل ملف الفيديو الأصلي، أزل display:none من CSS وضع video_1.mp4 في نفس المجلد -->
+  <video id="bg-video" autoplay loop muted playsinline>
+    <source src="video_1.mp4" type="video/mp4">
+  </video>
 
-    <!-- تبويب الذكاء الاصطناعي -->
-    <section id="ai" class="tab-content">
-      <div class="card">
-        <h3>مساعد Gemini الذكي</h3>
-        <textarea id="ai-input" placeholder="اكتب سؤالك هنا..."></textarea>
-        <button class="primary" onclick="askGemini()">إرسال</button>
-        <div id="ai-output">الرد سيظهر هنا...</div>
-      </div>
-    </section>
+  <!-- محاكاة بصرية مطابقة لأسلوب الفيديو -->
+  <canvas id="cyber-canvas"></canvas>
+  <div class="vignette"></div>
 
-    <!-- تبويب حسابي -->
-    <section id="account" class="tab-content">
-      <div class="card" style="text-align:center;">
-        <div id="google-login-container">
-          <h3 style="margin-bottom:14px;">تسجيل الدخول</h3>
-          <div id="google-btn" style="display:flex; justify-content:center;"></div>
+  <!-- واجهة تسجيل الدخول -->
+  <main class="login-container">
+    <div class="brand">
+      <div class="status-dot">SYSTEM // READY</div>
+      <h1>مرحباً بعودتك</h1>
+      <p>سجّل دخولك للوصول إلى حسابك والمنصة</p>
+    </div>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="email">البريد الإلكتروني أو اسم المستخدم</label>
+        <div class="input-wrapper">
+          <input type="text" id="email" placeholder="example@domain.com" required autocomplete="username" />
         </div>
-        <div id="user-profile" style="display:none;"></div>
       </div>
-    </section>
+
+      <div class="form-group">
+        <label for="password">كلمة المرور</label>
+        <div class="input-wrapper">
+          <input type="password" id="password" placeholder="••••••••" required autocomplete="current-password" />
+        </div>
+      </div>
+
+      <div class="options">
+        <label>
+          <input type="checkbox" id="remember" />
+          تذكرني
+        </label>
+        <a href="#">نسيت كلمة المرور؟</a>
+      </div>
+
+      <button type="submit" class="btn-submit">تسجيل الدخول</button>
+      <div id="feedback"></div>
+    </form>
+
+    <div class="divider"><span>أو</span></div>
+
+    <div class="signup-link">
+      ليس لديك حساب؟ <a href="#">أنشئ حساباً جديداً</a>
+    </div>
   </main>
 
-  <nav class="bottom-nav">
-    <button class="tab-btn active" data-tab="home" onclick="switchTab('home')">الرئيسية</button>
-    <button class="tab-btn" data-tab="ai" onclick="switchTab('ai')">الذكاء الاصطناعي</button>
-    <button class="tab-btn" data-tab="account" onclick="switchTab('account')">حسابي</button>
-  </nav>
+  <script>
+    // 1) معالجة نموذج تسجيل الدخول
+    document.getElementById('loginForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const feedback = document.getElementById('feedback');
+      feedback.textContent = `جاري التحقق من الحساب (${email})...`;
+      setTimeout(() => {
+        feedback.textContent = 'تم تجهيز الطلب بنجاح — يمكنك ربطه بالـ API الخاص بك.';
+      }, 900);
+    });
 
-  <script src="app.js"></script>
+    // 2) محرك Canvas لمحاكاة أجواء الفيديو (أكواد متدفقة + موجة متوهجة + ومضات طيفية)
+    const canvas = document.getElementById('cyber-canvas');
+    const ctx = canvas.getContext('2d');
+
+    let w, h;
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const snippets = [
+      'AUTH_STREAM :: 0x4F2A', 'SYS.INIT(CORE_V3)', 'VERIFY_TOKEN [OK]',
+      'SYNCING NODE_07...', 'ENCRYPT_CHANNEL=AES256', 'SIGNAL_LOCK: 98.4%',
+      'LOADING_INTERFACE', 'SOCKET_OPEN // TLS', 'MEM_ADDR: 0x00FF19',
+      'KEY_EXCHANGE_COMPLETE', 'KERNEL_READY', 'NOISE_FLOOR: -42dB'
+    ];
+
+    // نصوص متدفقة في الخلفية
+    const streamLines = Array.from({ length: 28 }, (_, i) => ({
+      text: snippets[i % snippets.length],
+      y: Math.random() * h,
+      speed: 0.2 + Math.random() * 0.65,
+      alpha: 0.12 + Math.random() * 0.45,
+      xOffset: (Math.random() - 0.5) * 40
+    }));
+
+    // جزيئات نصوص متناثرة
+    const floatingTags = Array.from({ length: 20 }, () => ({
+      text: '0x' + Math.floor(Math.random() * 65535).toString(16).toUpperCase(),
+      x: Math.random() * w,
+      y: Math.random() * h,
+      life: Math.random() * 100
+    }));
+
+    let time = 0;
+
+    function draw() {
+      time += 0.02;
+
+      // خلفية سوداء مع أثر خفيف
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      ctx.fillRect(0, 0, w, h);
+
+      // ومضة أفقية نادرة تشبه الـ Glitch في الفيديو
+      if (Math.random() > 0.985) {
+        const flashGrad = ctx.createRadialGradient(w * 0.5, h * 0.45, 10, w * 0.5, h * 0.45, w * 0.42);
+        flashGrad.addColorStop(0, 'rgba(255, 255, 255, 0.16)');
+        flashGrad.addColorStop(0.5, 'rgba(255, 120, 120, 0.06)');
+        flashGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = flashGrad;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // رسم عمود النصوص البرمجية (كما يظهر في وسط الفيديو)
+      ctx.font = '11px "JetBrains Mono", monospace';
+      const colX = w * 0.5 + 140;
+      streamLines.forEach((line) => {
+        line.y -= line.speed;
+        if (line.y < -20) {
+          line.y = h + 20;
+          line.text = snippets[Math.floor(Math.random() * snippets.length)];
+        }
+        const glitchX = Math.random() > 0.992 ? (Math.random() - 0.5) * 14 : 0;
+        ctx.fillStyle = `rgba(255, 255, 255, ${line.alpha})`;
+        ctx.fillText(line.text, Math.min(colX, w - 180) + line.xOffset + glitchX, line.y);
+      });
+
+      // رسم نصوص عشوائية متلاشية في الأطراف
+      floatingTags.forEach((tag) => {
+        tag.life -= 0.4;
+        if (tag.life <= 0) {
+          tag.x = Math.random() * w;
+          tag.y = Math.random() * h;
+          tag.life = 60 + Math.random() * 120;
+        }
+        const a = Math.min(tag.life / 100, 0.25);
+        ctx.fillStyle = `rgba(220, 220, 235, ${a})`;
+        ctx.fillText(tag.text, tag.x, tag.y);
+      });
+
+      // رسم الموجة المتوهجة أسفل اليمين (مشابهة للشريط المضيء في الفيديو)
+      const waveWidth = Math.min(340, w * 0.45);
+      const waveX = w - waveWidth - 40;
+      const waveY = h - 75;
+
+      // توهج خلفي خفيف للموجة
+      const glow = ctx.createLinearGradient(waveX, waveY - 25, waveX, waveY + 25);
+      glow.addColorStop(0, 'rgba(255, 255, 255, 0)');
+      glow.addColorStop(0.5, 'rgba(255, 255, 255, 0.14)');
+      glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(waveX - 10, waveY - 28, waveWidth + 20, 56);
+
+      // شكل الموجة
+      ctx.beginPath();
+      ctx.moveTo(waveX, waveY);
+      for (let i = 0; i <= waveWidth; i += 4) {
+        const env = Math.sin((i / waveWidth) * Math.PI);
+        const amp = (Math.sin(i * 0.045 + time * 3.5) * 0.6 + Math.cos(i * 0.09 - time * 2.2) * 0.4) * 18 * env;
+        ctx.lineTo(waveX + i, waveY - Math.abs(amp) - 2);
+      }
+      ctx.lineTo(waveX + waveWidth, waveY + 3);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(240, 244, 255, 0.85)';
+      ctx.fill();
+
+      // خط سفلي لامع للموجة
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+      ctx.fillRect(waveX, waveY + 2, waveWidth, 2);
+
+      requestAnimationFrame(draw);
+    }
+
+    draw();
+  </script>
 </body>
 </html>
