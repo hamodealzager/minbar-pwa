@@ -1,4 +1,4 @@
-const CACHE_NAME = 'minbar-v1';
+const CACHE_NAME = 'minbar-v2';
 const ASSETS = ['./', './index.html', './manifest.json', './app.js'];
 
 self.addEventListener('install', (e) => {
