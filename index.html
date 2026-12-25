@@ -39,7 +39,6 @@
       padding: 18px 0 28px;
     }
 
-    /* خلفية الفيديو (اختيارية في حال رفع الملف الأصلي) */
     #bg-video {
       position: fixed;
       inset: 0;
@@ -51,7 +50,6 @@
       display: none;
     }
 
-    /* خلفية المحاكاة التفاعلية */
     #cyber-canvas {
       position: fixed;
       inset: 0;
@@ -69,7 +67,6 @@
       pointer-events: none;
     }
 
-    /* بطاقة تسجيل الدخول */
     .login-container {
       position: relative;
       z-index: 10;
@@ -250,7 +247,6 @@
       padding: 0 10px;
     }
 
-    /* أزرار تسجيل الدخول الاجتماعي */
     .social-buttons {
       display: flex;
       flex-direction: column;
@@ -304,7 +300,6 @@
       text-decoration: underline;
     }
 
-    /* زر وعلامة الحقوق بالأسفل (رابط إنستغرام) */
     .rights-footer {
       position: relative;
       z-index: 10;
@@ -410,7 +405,7 @@
     </div>
   </main>
 
-  <!-- علامة وزر الحقوق المرتبط بحساب إنستغرام -->
+  <!-- علامة وزر الحقوق بدون سنة -->
   <footer class="rights-footer">
     <a class="rights-btn" href="https://www.instagram.com/zmu.6?fqnt=MWloeXhkYTRoaWhyOQ==" target="_blank" rel="noopener noreferrer" title="حساب zmu.6 على إنستغرام">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -418,7 +413,7 @@
         <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
         <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
       </svg>
-      <span>© 2026</span>
+      <span>©</span>
       <span class="brand-tag">zmu.6</span>
     </a>
   </footer>
@@ -460,7 +455,6 @@
       feedback.className = isError ? 'error' : '';
     }
 
-    // التبديل بين تسجيل الدخول وإنشاء حساب
     signupToggle.addEventListener('click', (e) => {
       e.preventDefault();
       isSignupMode = !isSignupMode;
@@ -469,7 +463,6 @@
       showMessage('');
     });
 
-    // تسجيل الدخول / إنشاء حساب بالبريد وكلمة المرور
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = document.getElementById('email').value.trim();
@@ -487,6 +480,7 @@
           userCredential = await signInWithEmailAndPassword(auth, email, password);
           showMessage(`تم تسجيل الدخول بنجاح! أهلاً ${userCredential.user.email}`);
         }
+        setTimeout(() => { window.location.href = 'home.html'; }, 800);
       } catch (err) {
         showMessage('خطأ: ' + err.message, true);
       } finally {
@@ -494,19 +488,18 @@
       }
     });
 
-    // تسجيل الدخول باستخدام Google
     document.getElementById('googleLoginBtn').addEventListener('click', async () => {
       showMessage('جاري فتح نافذة Google...');
       try {
         const result = await signInWithPopup(auth, googleProvider);
         const user = result.user;
         showMessage(`أهلاً بك ${user.displayName || user.email} ✨`);
+        setTimeout(() => { window.location.href = 'home.html'; }, 800);
       } catch (err) {
         showMessage('تعذر الدخول عبر Google: ' + err.message, true);
       }
     });
 
-    // استعادة كلمة المرور
     document.getElementById('resetPassLink').addEventListener('click', async (e) => {
       e.preventDefault();
       const email = document.getElementById('email').value.trim();
